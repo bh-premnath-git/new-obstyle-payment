@@ -1,0 +1,38 @@
+services:
+  obdb:
+    extends:
+      file: ./infra/docker-compose.ob.yml
+      service: obdb
+
+  obiam:
+    extends:
+      file: ./infra/docker-compose.ob.yml
+      service: obiam
+    depends_on:
+      - obdb
+
+  obam:
+    extends:
+      file: ./infra/docker-compose.ob.yml
+      service: obam
+    depends_on:
+      - obdb
+      - obiam
+
+  payment-orchestrator:
+    build: ./services/payment-orchestrator
+    container_name: payment-orchestrator
+    depends_on:
+      - obam
+      - obiam
+    environment:
+      APIM_GATEWAY_URL: https://obam:8243
+      OIDC_ISSUER: https://obiam:9443/oauth2/token
+    networks:
+      - ob-network
+    ports:
+      - "8010:8000"
+
+networks:
+  ob-network:
+    driver: bridge

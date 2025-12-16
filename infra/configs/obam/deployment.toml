@@ -1,0 +1,20 @@
+[server]
+hostname = "localhost"
+
+[transport.https]
+port = 9443
+proxyPort = 9444
+
+[apim.gateway.environment]
+type = "hybrid"
+http_listener_port = 8280
+https_listener_port = 8243
+
+[apim.devportal]
+url = "https://localhost:9444/devportal"
+
+[apim.publisher]
+url = "https://localhost:9444/publisher"
+
+[apim.key_manager]
+service_url = "https://localhost:9444/services/"

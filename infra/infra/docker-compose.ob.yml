@@ -1,0 +1,62 @@
+services:
+  obdb:
+    image: mysql:8.0
+    container_name: obdb
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: WSO2OB_DB
+      MYSQL_USER: obuser
+      MYSQL_PASSWORD: obpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - obdb_data:/var/lib/mysql
+    networks:
+      - ob-network
+
+  obiam:
+    image: ${OBIAM_IMAGE:-obiam-accelerator:local}
+    container_name: obiam
+    depends_on:
+      - obdb
+    ports:
+      - "9443:9443"
+    environment:
+      # Point to the DB above; adjust to match your accelerator pack's expected names
+      - DB_HOST=obdb
+      - DB_USER=obuser
+      - DB_PASSWORD=obpass
+    networks:
+      - ob-network
+    # Uncomment and update the mount path after building the image so hostname=localhost is picked up
+    # volumes:
+    #   - ./configs/obiam/deployment.toml:/home/wso2carbon/wso2is/repository/conf/deployment.toml:ro
+
+  obam:
+    image: ${OBAM_IMAGE:-obam-accelerator:local}
+    container_name: obam
+    depends_on:
+      - obdb
+      - obiam
+    ports:
+      - "9444:9443"  # Publisher/DevPortal/Carbon
+      - "8243:8243"  # HTTPS Gateway
+      - "8280:8280"  # HTTP Gateway
+    environment:
+      - DB_HOST=obdb
+      - DB_USER=obuser
+      - DB_PASSWORD=obpass
+      - IS_HOST=obiam
+      - IS_HTTPS_PORT=9443
+    networks:
+      - ob-network
+    # Uncomment after you align the path with your APIM distribution
+    # volumes:
+    #   - ./configs/obam/deployment.toml:/home/wso2carbon/wso2am/repository/conf/deployment.toml:ro
+
+networks:
+  ob-network:
+    driver: bridge
+
+volumes:
+  obdb_data:
