@@ -11,7 +11,9 @@ from pydantic import BaseModel, Field
 class PaymentRequest(BaseModel):
     amount: float = Field(..., gt=0, description="Payment amount in the source currency")
     currency: str = Field(..., min_length=3, max_length=3, description="ISO currency code")
-    destination_country: str = Field(..., min_length=2, max_length=2, description="ISO country code of the beneficiary")
+    destination_country: str = Field(
+        ..., min_length=2, max_length=2, description="ISO country code of the beneficiary"
+    )
     corridor: Optional[str] = Field(None, description="Logical corridor name, e.g. EU-UK")
     reference: Optional[str] = Field(None, description="Human readable reference for the transfer")
 
